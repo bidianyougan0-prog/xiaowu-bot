@@ -31,7 +31,11 @@ async def fortune(interaction: discord.Interaction):
 
 @bot.tree.command(name="簽到", description="每日簽到")
 async def signin(interaction: discord.Interaction):
-    await interaction.response.send_message("✅ 簽到成功，+10 分。", ephemeral=True)
+    today=str(datetime.date.today())
+    if signed.get(interaction.user.id)==today:
+        await interaction.response.send_message("❌ 今日已簽到，明天再來。", ephemeral=True); return
+    signed[interaction.user.id]=today; points[interaction.user.id]=points.get(interaction.user.id,0)+10
+    await interaction.response.send_message(f"✅ 簽到成功，+10 分，現有 {points[interaction.user.id]} 分。", ephemeral=True)
 
 @bot.tree.command(name="game", description="Chip Brawl 3D")
 async def game(interaction: discord.Interaction):
@@ -90,6 +94,27 @@ async def help_cmd(interaction: discord.Interaction):
 async def rules_cmd(interaction: discord.Interaction):
     await interaction.response.send_message("📜 伺服器規則\n1 禁止廣告/邀請連結\n2 禁止刷屏洗版\n3 禁止人身攻擊\n4 刷機前備份，版本對應\n5 禁止發佈惡意程式\n違規累計三次自動停權。", ephemeral=True)
 strikes={}
+
+points={}; signed={}
+@bot.tree.command(name="排行榜", description="積分排行榜")
+async def leaderboard(interaction: discord.Interaction):
+    top=sorted(points.items(),key=lambda x:-x[1])[:10]
+    txt="🏆 積分排行榜\n" + ("\n".join(f"{i+1}. <@{uid}> {pts}分" for i,(uid,pts) in enumerate(top)) or "暫無資料，先 /簽到")
+    await interaction.response.send_message(txt)
+@bot.tree.command(name="搶劫", description="搶劫其他玩家積分")
+@app_commands.describe(target="目標玩家")
+async def rob(interaction: discord.Interaction, target: discord.Member):
+    if target.bot or target.id==interaction.user.id:
+        await interaction.response.send_message("❌ 不能搶機器人或自己。", ephemeral=True); return
+    if points.get(target.id,0)<20:
+        await interaction.response.send_message("❌ 對方積分太少，不能搶。", ephemeral=True); return
+    if random.random()<0.5:
+        amt=random.randint(5,20); points[target.id]-=amt; points[interaction.user.id]=points.get(interaction.user.id,0)+amt
+        await interaction.response.send_message(f"💰 搶劫成功！從 {target.mention} 搶到 {amt} 分。")
+    else:
+        points[interaction.user.id]=max(0,points.get(interaction.user.id,0)-10)
+        await interaction.response.send_message("🚨 搶劫失敗，被罰 10 分。")
+
 @bot.event
 async def on_message(message):
     if message.author.bot: return
