@@ -85,13 +85,22 @@ async def los_cmd(interaction: discord.Interaction):
 async def help_cmd(interaction: discord.Interaction):
     await interaction.response.send_message("🤖 指令：/刷機 /運勢 /簽到 /game /chip /一加img /apk /芯片對決 /芯片排行 /骰子 /新聞 /github /root /教程 /los", ephemeral=True)
 
+
+@bot.tree.command(name="規則", description="伺服器規則")
+async def rules_cmd(interaction: discord.Interaction):
+    await interaction.response.send_message("📜 伺服器規則\n1 禁止廣告/邀請連結\n2 禁止刷屏洗版\n3 禁止人身攻擊\n4 刷機前備份，版本對應\n5 禁止發佈惡意程式\n違規累計三次自動停權。", ephemeral=True)
+strikes={}
 @bot.event
 async def on_message(message):
     if message.author.bot: return
     if any(k in message.content for k in ["discord.gg/","免費領","加微信"]):
         try: await message.delete()
         except Exception: pass
-        await message.channel.send(f"⚠️ {message.author.mention} 廣告已刪除。")
+        strikes[message.author.id]=strikes.get(message.author.id,0)+1
+        await message.channel.send(f"⚠️ {message.author.mention} 廣告已刪除，警告 {strikes[message.author.id]}/3。")
+        if strikes[message.author.id]>=3:
+            try: await message.author.ban(reason="廣告三次")
+            except Exception: pass
         return
     await bot.process_commands(message)
 
