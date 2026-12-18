@@ -41,4 +41,23 @@ async def game(interaction: discord.Interaction):
 async def chip(interaction: discord.Interaction):
     await interaction.response.send_message("🔥 你抽中：" + random.choice(["驍龍 8 Elite","天璣 9400","展銳 T9100","馬鈴薯芯片","微波爐芯片","武芯·定鼎"]))
 
+
+ONEPLUS={"8":"instantnoodle boot","8t":"kebab boot","9":"lemonade boot","10pro":"negroni boot","11":"salami init_boot","12":"waffle init_boot","13":"dodge init_boot"}
+@bot.tree.command(name="一加img", description="一加 boot/init_boot 查詢")
+@app_commands.describe(model="型號例如 8T、11、12")
+async def oneplus_img(interaction: discord.Interaction, model: str):
+    key=model.lower().replace(" ","").replace("oneplus","").replace("一加","")
+    info=ONEPLUS.get(key,"請輸入 8/8T/9/10Pro/11/12/13")
+    await interaction.response.send_message(f"📱 一加 {model}：{info}.img，官方包 https://www.oneplus.com/global/support/softwareupgrade 提取 payload.bin 後修補。版本必須對應。", ephemeral=True)
+
+@bot.event
+async def on_message(message):
+    if message.author.bot: return
+    if any(k in message.content for k in ["discord.gg/","免費領","加微信"]):
+        try: await message.delete()
+        except Exception: pass
+        await message.channel.send(f"⚠️ {message.author.mention} 廣告已刪除。")
+        return
+    await bot.process_commands(message)
+
 bot.run(os.environ["DISCORD_BOT_TOKEN"])
