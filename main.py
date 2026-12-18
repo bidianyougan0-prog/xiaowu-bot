@@ -54,6 +54,37 @@ async def oneplus_img(interaction: discord.Interaction, model: str):
 async def apk_cmd(interaction: discord.Interaction):
     await interaction.response.send_message("📦 推薦 APK（官方下載）\n• Magisk 約12MB https://github.com/topjohnwu/Magisk/releases\n• KernelSU 約15MB https://github.com/tiann/KernelSU/releases\n• APatch https://github.com/bmax121/APatch/releases\n• LSPosed 約3MB https://github.com/LSPosed/LSPosed/releases\n安裝包之後會上傳到 root 頻道。", ephemeral=True)
 
+
+CHIPS=["驍龍 8 Elite","驍龍 888","驍龍 865","驍龍 810","天璣 9400","天璣 9300","展銳 T9100","蘋果 A18 Pro","麒麟 9000","馬鈴薯芯片","微波爐芯片","武芯·定鼎"]
+@bot.tree.command(name="芯片對決", description="隨機兩芯片對決")
+async def chip_battle(interaction: discord.Interaction):
+    a,b=random.sample(CHIPS,2)
+    await interaction.response.send_message(f"⚔️ {a} VS {b}，勝者：{random.choice([a,b])}！")
+@bot.tree.command(name="芯片排行", description="芯片排行榜")
+async def chip_rank(interaction: discord.Interaction):
+    await interaction.response.send_message("🏆 芯片排行：1 驍龍 8 Elite 2 天璣 9400 3 蘋果 A18 Pro 4 武芯·定鼎 5 馬鈴薯芯片", ephemeral=True)
+@bot.tree.command(name="骰子", description="擲骰子")
+async def dice(interaction: discord.Interaction):
+    await interaction.response.send_message(f"🎲 {random.randint(1,6)}")
+@bot.tree.command(name="新聞", description="香港新聞")
+async def news(interaction: discord.Interaction):
+    await interaction.response.send_message("📰 香港電台新聞：https://news.rthk.hk/rthk/ch/", ephemeral=True)
+@bot.tree.command(name="github", description="GitHub 新專案")
+async def github_cmd(interaction: discord.Interaction):
+    await interaction.response.send_message("🐙 GitHub 熱門：https://github.com/trending", ephemeral=True)
+@bot.tree.command(name="root", description="Root 工具")
+async def root_cmd(interaction: discord.Interaction):
+    await interaction.response.send_message("🎭 Magisk https://github.com/topjohnwu/Magisk/releases KernelSU https://github.com/tiann/KernelSU/releases", ephemeral=True)
+@bot.tree.command(name="教程", description="刷機教程")
+async def tutorial(interaction: discord.Interaction):
+    await interaction.response.send_message("📖 1備份 2解鎖Bootloader 3下載對應ROM提取boot/init_boot 4Magisk修補 5fastboot刷入", ephemeral=True)
+@bot.tree.command(name="los", description="LineageOS 查詢")
+async def los_cmd(interaction: discord.Interaction):
+    await interaction.response.send_message("🌿 LineageOS 官方：https://download.lineageos.org/ 支援名單 https://wiki.lineageos.org/devices/", ephemeral=True)
+@bot.tree.command(name="幫助", description="指令表")
+async def help_cmd(interaction: discord.Interaction):
+    await interaction.response.send_message("🤖 指令：/刷機 /運勢 /簽到 /game /chip /一加img /apk /芯片對決 /芯片排行 /骰子 /新聞 /github /root /教程 /los", ephemeral=True)
+
 @bot.event
 async def on_message(message):
     if message.author.bot: return
