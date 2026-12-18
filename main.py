@@ -70,9 +70,6 @@ async def chip_rank(interaction: discord.Interaction):
 @bot.tree.command(name="骰子", description="擲骰子")
 async def dice(interaction: discord.Interaction):
     await interaction.response.send_message(f"🎲 {random.randint(1,6)}")
-@bot.tree.command(name="新聞", description="香港新聞")
-async def news(interaction: discord.Interaction):
-    await interaction.response.send_message("📰 香港電台新聞：https://news.rthk.hk/rthk/ch/", ephemeral=True)
 @bot.tree.command(name="github", description="GitHub 新專案")
 async def github_cmd(interaction: discord.Interaction):
     await interaction.response.send_message("🐙 GitHub 熱門：https://github.com/trending", ephemeral=True)
@@ -87,7 +84,7 @@ async def los_cmd(interaction: discord.Interaction):
     await interaction.response.send_message("🌿 LineageOS 官方：https://download.lineageos.org/ 支援名單 https://wiki.lineageos.org/devices/", ephemeral=True)
 @bot.tree.command(name="幫助", description="指令表")
 async def help_cmd(interaction: discord.Interaction):
-    await interaction.response.send_message("🤖 指令：/刷機 /運勢 /簽到 /game /chip /一加img /apk /芯片對決 /芯片排行 /骰子 /新聞 /github /root /教程 /los", ephemeral=True)
+    await interaction.response.send_message("🤖 指令：/刷機 /運勢 /簽到 /game /chip /一加img /apk /芯片對決 /芯片排行 /骰子 /github /root /教程 /los", ephemeral=True)
 
 
 @bot.tree.command(name="規則", description="伺服器規則")
