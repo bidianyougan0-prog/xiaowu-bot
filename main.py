@@ -50,6 +50,10 @@ async def oneplus_img(interaction: discord.Interaction, model: str):
     info=ONEPLUS.get(key,"請輸入 8/8T/9/10Pro/11/12/13")
     await interaction.response.send_message(f"📱 一加 {model}：{info}.img，官方包 https://www.oneplus.com/global/support/softwareupgrade 提取 payload.bin 後修補。版本必須對應。", ephemeral=True)
 
+@bot.tree.command(name="apk", description="推薦 APK 官方下載")
+async def apk_cmd(interaction: discord.Interaction):
+    await interaction.response.send_message("📦 推薦 APK（官方下載）\n• Magisk 約12MB https://github.com/topjohnwu/Magisk/releases\n• KernelSU 約15MB https://github.com/tiann/KernelSU/releases\n• APatch https://github.com/bmax121/APatch/releases\n• LSPosed 約3MB https://github.com/LSPosed/LSPosed/releases\n安裝包之後會上傳到 root 頻道。", ephemeral=True)
+
 @bot.event
 async def on_message(message):
     if message.author.bot: return
