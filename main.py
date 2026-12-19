@@ -152,6 +152,33 @@ async def rob(interaction: discord.Interaction, target: discord.Member):
         points[interaction.user.id]=max(0,points.get(interaction.user.id,0)-10); save_data()
         await interaction.response.send_message("🚨 搶劫失敗，被罰 10 分。", ephemeral=True)
 
+
+QUIZ=[("解鎖 Bootloader 會怎樣？",["清空資料，先備份","甚麼都不會","自動 root"],0),
+("init_boot.img 必須怎樣？",["隨便找一個","型號地區版本完全對應","越新越好"],1),
+("刷錯版本 img 會怎樣？",["手機變快","自動修復","變磚開不了機"],2)]
+class QuizView(discord.ui.View):
+    def __init__(self, uid, step=0):
+        super().__init__(timeout=300); self.uid=uid; self.step=step
+        q,opts,_=QUIZ[step]
+        for i,o in enumerate(opts):
+            b=discord.ui.Button(label=o, style=discord.ButtonStyle.primary)
+            async def cb(inter, i=i):
+                if inter.user.id!=self.uid:
+                    await inter.response.send_message("這是別人的答題。", ephemeral=True); return
+                if i!=QUIZ[self.step][2]:
+                    await inter.response.edit_message(content="❌ 答錯了，再打 /答題 重試。先看公告置頂教程。", view=None); return
+                if self.step<2:
+                    await inter.response.edit_message(content=f"✅ 第{self.step+1}題正確。\n第{self.step+2}題：{QUIZ[self.step+1][0]}", view=QuizView(self.uid,self.step+1)); return
+                role=discord.utils.get(inter.guild.roles, name="✅已驗證")
+                if role is None:
+                    role=await inter.guild.create_role(name="✅已驗證")
+                await inter.user.add_roles(role)
+                await inter.response.edit_message(content="🎉 三題全對，已驗證，可以發言了！先備份，版本對應。", view=None)
+            b.callback=cb; self.add_item(b)
+@bot.tree.command(name="答題", description="入群刷機答題，通過才可發言")
+async def quiz_cmd(interaction: discord.Interaction):
+    await interaction.response.send_message(f"📝 入群答題第1題：{QUIZ[0][0]}", view=QuizView(interaction.user.id), ephemeral=True)
+
 @bot.event
 async def on_member_join(member):
     channel = None
@@ -162,7 +189,7 @@ async def on_member_join(member):
         channel = member.guild.system_channel
     if channel is None: return
     try:
-        await channel.send(f"👋 歡迎 {member.mention} 加入「武王刷機小天才」！\n先看公告頻道的置頂教程，打 /教程 看找包提取修補全流程，/一加img 查型號代號，/刷機 選品牌，/簽到 每日領積分。\n求助請報型號＋代號＋地區＋完整版本。⛔ 不要在「禁止發言-自動停權」頻道發言，會被自動停權。祝刷機順利，先備份！")
+        await channel.send(f"👋 歡迎 {member.mention} 加入「武王刷機小天才」！\n先看公告頻道的置頂教程，打 /教程 看找包提取修補全流程，/一加img 查型號代號，/刷機 選品牌，/答題 通過三條刷機題才可發言，/簽到 每日領積分。\n求助請報型號＋代號＋地區＋完整版本。⛔ 不要在「禁止發言-自動停權」頻道發言，會被自動停權。祝刷機順利，先備份！")
     except Exception as e:
         print(f"Welcome failed: {e}")
 
