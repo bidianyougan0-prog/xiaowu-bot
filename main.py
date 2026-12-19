@@ -175,6 +175,26 @@ class QuizView(discord.ui.View):
                 await inter.user.add_roles(role)
                 await inter.response.edit_message(content="🎉 三題全對，已驗證，可以發言了！先備份，版本對應。", view=None)
             b.callback=cb; self.add_item(b)
+@bot.tree.command(name="刷機大冒險", description="特別活動：選對步驟過關領積分")
+async def adventure_cmd(interaction: discord.Interaction):
+    import random
+    scenes=[("手機變磚開不了機，先做甚麼？","先備份和查型號版本"),("解鎖 Bootloader 前？","備份全部資料"),("init_boot 版本不對？","停手，找對應版本")]
+    q,a=random.choice(scenes)
+    await interaction.response.send_message(f"🎲 刷機大冒險\n情境：{q}\n正確做法：{a}\n記住：先備份，版本對應，不亂刷。", ephemeral=True)
+
+@bot.tree.command(name="舉報", description="私下舉報其他成員，上報管理員")
+async def report_cmd(interaction: discord.Interaction, 對象: str, 原因: str):
+    ch = discord.utils.get(interaction.guild.text_channels, name="🚨舉報上報")
+    msg = f"🚨 舉報上報\n舉報人：{interaction.user.mention} ({interaction.user.id})\n對象：{對象}\n原因：{原因}"
+    if ch:
+        await ch.send(msg)
+        await interaction.response.send_message("✅ 已私下上報管理員，其他成員看不到。", ephemeral=True)
+    else:
+        owner = interaction.guild.owner
+        if owner:
+            await owner.send(msg)
+        await interaction.response.send_message("✅ 已私下上報武王，其他成員看不到。", ephemeral=True)
+
 @bot.tree.command(name="答題", description="入群刷機答題，通過才可發言")
 async def quiz_cmd(interaction: discord.Interaction):
     await interaction.response.send_message(f"📝 入群答題第1題：{QUIZ[0][0]}", view=QuizView(interaction.user.id), ephemeral=True)
