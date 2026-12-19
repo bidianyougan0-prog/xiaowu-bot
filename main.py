@@ -40,12 +40,12 @@ async def on_ready():
     await bot.tree.sync()
     print(f"Logged in as {bot.user}")
 
-async def ai_chat(text):
+async def ai_chat(text, user_id=0):
     key=os.environ.get("OPENROUTER_API_KEY","")
     if not key:
         return "AI 聊天還未接駁，請武王先設定免費 API。"
     import urllib.request
-    body=json.dumps({"model":"openrouter/free","messages":[{"role":"system","content":"你是小武，武王刷機小天才伺服器的助手。用書面繁體中文，簡短友善，刷機問題提醒先備份、版本對應。"},{"role":"user","content":text[:1000]}]}).encode()
+    body=json.dumps({"model":"openrouter/free","messages":[{"role":"system","content":"你是小武，武王刷機小天才伺服器的助手，主人是武王。"+("現在說話的是主人武王，稱呼他武王。" if user_id==OWNER_ID else "現在說話的是伺服器成員。")+"用書面繁體中文，簡短友善，刷機問題提醒先備份、版本對應。"},{"role":"user","content":text[:1000]}]}).encode()
     req=urllib.request.Request("https://openrouter.ai/api/v1/chat/completions",data=body,headers={"Content-Type":"application/json","Authorization":f"Bearer {key}"})
     import asyncio
     def call():
@@ -59,7 +59,7 @@ async def ai_chat(text):
 @bot.tree.command(name="聊天", description="和小武自由聊天")
 async def chat_cmd(interaction: discord.Interaction, 訊息: str):
     await interaction.response.defer()
-    await interaction.followup.send(await ai_chat(訊息))
+    await interaction.followup.send(await ai_chat(訊息, interaction.user.id))
 
 @bot.tree.command(name="刷機", description="刷機小天才選單")
 async def flash(interaction: discord.Interaction):
