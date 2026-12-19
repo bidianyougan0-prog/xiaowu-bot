@@ -40,6 +40,27 @@ async def on_ready():
     await bot.tree.sync()
     print(f"Logged in as {bot.user}")
 
+async def ai_chat(text):
+    key=os.environ.get("OPENROUTER_API_KEY","")
+    if not key:
+        return "AI 聊天還未接駁，請武王先設定免費 API。"
+    import urllib.request
+    body=json.dumps({"model":"openrouter/free","messages":[{"role":"system","content":"你是小武，武王刷機小天才伺服器的助手。用書面繁體中文，簡短友善，刷機問題提醒先備份、版本對應。"},{"role":"user","content":text[:1000]}]}).encode()
+    req=urllib.request.Request("https://openrouter.ai/api/v1/chat/completions",data=body,headers={"Content-Type":"application/json","Authorization":f"Bearer {key}"})
+    import asyncio
+    def call():
+        with urllib.request.urlopen(req,timeout=30) as r:
+            return json.load(r)["choices"][0]["message"]["content"]
+    try:
+        return (await asyncio.to_thread(call))[:1900]
+    except Exception:
+        return "AI 暫時忙碌，請稍後再試。"
+
+@bot.tree.command(name="聊天", description="和小武自由聊天")
+async def chat_cmd(interaction: discord.Interaction, 訊息: str):
+    await interaction.response.defer()
+    await interaction.followup.send(await ai_chat(訊息))
+
 @bot.tree.command(name="刷機", description="刷機小天才選單")
 async def flash(interaction: discord.Interaction):
     view = discord.ui.View()
