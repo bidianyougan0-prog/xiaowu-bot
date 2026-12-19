@@ -134,6 +134,10 @@ async def leaderboard(interaction: discord.Interaction):
     top=sorted(points.items(),key=lambda x:-x[1])[:10]
     txt="🏆 積分排行榜\n" + ("\n".join(f"{i+1}. <@{uid}> {pts}分" for i,(uid,pts) in enumerate(top)) or "暫無資料，先 /簽到")
     await interaction.response.send_message(txt)
+@bot.tree.command(name="刪除積分", description="刪除自己的積分資料")
+async def delete_points(interaction: discord.Interaction):
+    points.pop(interaction.user.id, None); save_data()
+    await interaction.response.send_message("🗑️ 已刪除你的積分資料。", ephemeral=True)
 @bot.tree.command(name="搶劫", description="搶劫其他玩家積分")
 @app_commands.describe(target="目標玩家")
 async def rob(interaction: discord.Interaction, target: discord.Member):
@@ -143,10 +147,10 @@ async def rob(interaction: discord.Interaction, target: discord.Member):
         await interaction.response.send_message("❌ 對方積分太少，不能搶。", ephemeral=True); return
     if random.random()<0.5:
         amt=min(random.randint(5,20), points[target.id]); points[target.id]-=amt; points[interaction.user.id]=points.get(interaction.user.id,0)+amt; save_data()
-        await interaction.response.send_message(f"💰 搶劫成功！從 {target.mention} 搶到 {amt} 分。")
+        await interaction.response.send_message(f"💰 搶劫成功！從 {target.mention} 搶到 {amt} 分。", ephemeral=True)
     else:
         points[interaction.user.id]=max(0,points.get(interaction.user.id,0)-10); save_data()
-        await interaction.response.send_message("🚨 搶劫失敗，被罰 10 分。")
+        await interaction.response.send_message("🚨 搶劫失敗，被罰 10 分。", ephemeral=True)
 
 @bot.event
 async def on_member_join(member):
