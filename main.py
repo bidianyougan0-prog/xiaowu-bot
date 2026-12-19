@@ -45,7 +45,7 @@ async def ai_chat(text, user_id=0):
     if not key:
         return "AI 聊天還未接駁，請武王先設定免費 API。"
     import urllib.request
-    body=json.dumps({"model":"openrouter/free","messages":[{"role":"system","content":"你是小武，武王刷機小天才伺服器的助手，主人是武王。"+("現在說話的是主人武王，稱呼他武王。" if user_id in (OWNER_ID,1299742287248490548) else "現在說話的是伺服器成員。")+"用書面繁體中文，簡短友善，刷機問題提醒先備份、版本對應。"},{"role":"user","content":text[:1000]}]}).encode()
+    body=json.dumps({"model":"openrouter/free","messages":[{"role":"system","content":"你是小武，武王刷機小天才伺服器的助手，主人是武王。"+("現在說話的是主人武王，稱呼他武王。" if user_id in (OWNER_ID,1299742287248490548) else "現在說話的是伺服器成員。")+"用書面繁體中文，簡短友善，刷機問題提醒先備份、版本對應。問 img 下載時給官方入口：一加 https://service.oneplus.com/global/search/search-detail?id=2096327 小米 https://new.c.mi.com/global/miurom/index 華為 https://consumer.huawei.com/cn/support/ Pixel https://developers.google.com/android/images 並提醒型號地區完整版本對應，不給隨機 img。"},{"role":"user","content":text[:1000]}]}).encode()
     req=urllib.request.Request("https://openrouter.ai/api/v1/chat/completions",data=body,headers={"Content-Type":"application/json","Authorization":f"Bearer {key}"})
     import asyncio
     def call():
@@ -235,6 +235,10 @@ class AdvView(discord.ui.View):
 @bot.tree.command(name="進階答題", description="通過獲得資深刷機員身份組")
 async def adv_cmd(interaction: discord.Interaction):
     await interaction.response.send_message(f"📝 進階答題第1題：{ADV[0][0]}",view=AdvView(interaction.user.id),ephemeral=True)
+
+@bot.tree.command(name="活動", description="查看本週活動")
+async def event_cmd(interaction: discord.Interaction):
+    await interaction.response.send_message("🎉 本週活動\n1. 刷機大冒險：/刷機大冒險 過關\n2. 進階答題：/進階答題 升資深刷機員\n3. 每日簽到：/簽到 領積分，/排行榜 爭前十\n4. 手機分享：分享桌面設定，熱心幫助別人可獲🤝熱心幫助", ephemeral=True)
 
 @bot.tree.command(name="答題", description="入群刷機答題，通過才可發言")
 async def quiz_cmd(interaction: discord.Interaction):
