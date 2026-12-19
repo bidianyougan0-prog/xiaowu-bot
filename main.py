@@ -194,7 +194,9 @@ class QuizView(discord.ui.View):
                 if role is None:
                     role=await inter.guild.create_role(name="✅已驗證")
                 await inter.user.add_roles(role)
-                await inter.response.edit_message(content="🎉 三題全對，已驗證，可以發言了！先備份，版本對應。", view=None)
+                r2=discord.utils.get(inter.guild.roles, name="🌱新手上路")
+                if r2: await inter.user.add_roles(r2)
+                await inter.response.edit_message(content="🎉 三題全對，已驗證並獲得🌱新手上路，可以發言了！之後打 /進階答題 可升🔧資深刷機員。", view=None)
             b.callback=cb; self.add_item(b)
 @bot.tree.command(name="刷機大冒險", description="特別活動：選對步驟過關領積分")
 async def adventure_cmd(interaction: discord.Interaction):
@@ -215,6 +217,24 @@ async def report_cmd(interaction: discord.Interaction, 對象: str, 原因: str)
         if owner:
             await owner.send(msg)
         await interaction.response.send_message("✅ 已私下上報武王，其他成員看不到。", ephemeral=True)
+
+ADV=[("增量 OTA 能直接提取完整 init_boot 嗎？",["能","不能，要完整包","隨便"],1),("修補 img 應該用誰的？",["別人的","自己同版本提取的","網上隨便找"],1),("Pixel 官方 Factory Image 應該怎樣分享？",["重新分發檔案","官方連結加教程","收費賣"],1)]
+class AdvView(discord.ui.View):
+    def __init__(self,uid,step=0):
+        super().__init__(timeout=300);self.uid=uid;self.step=step
+        for i,o in enumerate(ADV[step][1]):
+            b=discord.ui.Button(label=o,style=discord.ButtonStyle.primary)
+            async def cb(inter,i=i):
+                if inter.user.id!=self.uid: await inter.response.send_message("這是別人的答題。",ephemeral=True);return
+                if i!=ADV[self.step][2]: await inter.response.edit_message(content="❌ 答錯了，再打 /進階答題 重試。",view=None);return
+                if self.step<2: await inter.response.edit_message(content=f"✅ 正確。第{self.step+2}題：{ADV[self.step+1][0]}",view=AdvView(self.uid,self.step+1));return
+                r=discord.utils.get(inter.guild.roles,name="🔧資深刷機員")
+                if r: await inter.user.add_roles(r)
+                await inter.response.edit_message(content="🎉 進階答題通過，獲得🔧資深刷機員！幫助別人可由管理員授予🤝熱心幫助。",view=None)
+            b.callback=cb;self.add_item(b)
+@bot.tree.command(name="進階答題", description="通過獲得資深刷機員身份組")
+async def adv_cmd(interaction: discord.Interaction):
+    await interaction.response.send_message(f"📝 進階答題第1題：{ADV[0][0]}",view=AdvView(interaction.user.id),ephemeral=True)
 
 @bot.tree.command(name="答題", description="入群刷機答題，通過才可發言")
 async def quiz_cmd(interaction: discord.Interaction):
