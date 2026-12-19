@@ -5,6 +5,7 @@ from discord.ext import commands
 
 intents = discord.Intents.default()
 intents.message_content = True
+intents.members = True
 bot = commands.Bot(command_prefix="!", intents=intents)
 
 OWNER_ID = 1421280605450010710
@@ -146,6 +147,20 @@ async def rob(interaction: discord.Interaction, target: discord.Member):
     else:
         points[interaction.user.id]=max(0,points.get(interaction.user.id,0)-10); save_data()
         await interaction.response.send_message("🚨 搶劫失敗，被罰 10 分。")
+
+@bot.event
+async def on_member_join(member):
+    channel = None
+    for ch in member.guild.text_channels:
+        if "聊天一" in ch.name or "歡迎" in ch.name:
+            channel = ch; break
+    if channel is None and member.guild.system_channel:
+        channel = member.guild.system_channel
+    if channel is None: return
+    try:
+        await channel.send(f"👋 歡迎 {member.mention} 加入「武王刷機小天才」！\n先看公告頻道的置頂教程，打 /教程 看找包提取修補全流程，/一加img 查型號代號，/刷機 選品牌，/簽到 每日領積分。\n求助請報型號＋代號＋地區＋完整版本。⛔ 不要在「禁止發言-自動停權」頻道發言，會被自動停權。祝刷機順利，先備份！")
+    except Exception as e:
+        print(f"Welcome failed: {e}")
 
 @bot.event
 async def on_message(message):
