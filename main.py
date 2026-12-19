@@ -150,6 +150,16 @@ async def rob(interaction: discord.Interaction, target: discord.Member):
 @bot.event
 async def on_message(message):
     if message.author.bot or message.author.id==OWNER_ID: return
+    # 蜜罐頻道：在「禁止發言-自動停權」頻道發言自動停權（擁有者/機器人已豁免）
+    if "禁止發言-自動停權" in getattr(message.channel, "name", ""):
+        try: await message.delete()
+        except Exception: pass
+        try:
+            await message.author.ban(reason="蜜罐頻道發言自動停權", delete_message_seconds=3600)
+            print(f"Honeypot ban: {message.author} ({message.author.id}) in {message.channel}")
+        except Exception as e:
+            print(f"Honeypot ban failed for {message.author.id}: {e}")
+        return
     if any(k in message.content for k in ["discord.gg/","免費領","加微信"]):
         try: await message.delete()
         except Exception: pass
